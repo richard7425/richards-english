@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Richard's English 理查英文</title>
+<meta name="description" content="Richard's English 理查英文：Richard 老師簡介。中英文雙母語，臺師大英語學系語言學組博士班。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,800;1,9..144,600&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root { --navy: #13294b; --ink: #0f1b2d; --red: #c8372d; --hl: #ffe066; --sky: #eef4fc; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { color: var(--ink); font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; line-height: 1.85; }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+
+header { border-bottom: 2px solid var(--navy); }
+header .wrap { display: flex; align-items: baseline; justify-content: space-between; padding-top: 16px; padding-bottom: 16px; }
+.brand { font-family: "Fraunces", serif; font-style: italic; font-weight: 600; font-size: 1.5rem; color: var(--navy); }
+.brand span { font-style: normal; font-weight: 700; font-size: .9rem; color: var(--red); letter-spacing: .3em; margin-left: 10px; font-family: "Noto Sans TC", sans-serif; }
+header nav { display: flex; gap: 22px; flex-wrap: wrap; }
+header nav a { color: var(--navy); font-weight: 700; letter-spacing: .15em; text-decoration: none; border-bottom: 2px solid transparent; transition: border-color .25s; }
+header nav a:hover { border-bottom-color: var(--hl); }
+
+.hero { display: grid; grid-template-columns: 1.3fr .7fr; gap: 64px; align-items: center; padding-top: 64px; padding-bottom: 72px; }
+h1 { font-family: "Fraunces", serif; font-weight: 800; font-size: clamp(3.6rem, 8vw, 6.4rem); line-height: 1; color: var(--navy); letter-spacing: -.03em; }
+.sub { margin: 14px 0 28px; font-weight: 700; color: var(--red); letter-spacing: .25em; }
+.feat { list-style: none; }
+.feat li { padding: 10px 0 10px 1.4em; position: relative; font-size: 1.06rem; }
+.feat li::before { content: ""; position: absolute; left: 0; top: 1.15em; width: 8px; height: 8px; background: var(--red); }
+mark { background: linear-gradient(transparent 58%, var(--hl) 58%); color: inherit; }
+.btn { display: inline-block; border: 0; cursor: pointer; font-family: inherit; font-size: 1rem; margin-top: 28px; background: var(--navy); color: #fff; font-weight: 700; letter-spacing: .2em; padding: 14px 26px; text-decoration: none; transition: background .25s; }
+.btn:hover { background: var(--red); }
+.photo { position: relative; }
+.photo::before { content: ""; position: absolute; inset: 20px -20px -20px 20px; background: var(--navy); }
+.photo img { position: relative; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+
+section.sec { padding: 64px 0; }
+section.tint { background: var(--sky); }
+h2 { font-weight: 900; font-size: 1.5rem; letter-spacing: .3em; color: var(--navy); margin-bottom: 24px; padding-bottom: 10px; border-bottom: 2px solid var(--navy); }
+.edu .row { display: grid; grid-template-columns: 7rem 1fr; gap: 20px; padding: 16px 0; border-bottom: 1px solid rgba(19, 41, 75, .2); }
+.edu .lv { font-weight: 700; color: var(--red); }
+.edu b { color: var(--navy); }
+.exp { list-style: none; columns: 2; column-gap: 56px; }
+.exp li { break-inside: avoid; padding: 10px 0; border-bottom: 1px solid rgba(19, 41, 75, .2); }
+
+.band { background: var(--navy); color: #fff; padding: 56px 0; }
+.band .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+.band h2 { color: #fff; border: 0; margin: 0; padding: 0; }
+.band p { margin-top: 6px; }
+.band .btn { margin: 0; background: var(--hl); color: var(--navy); }
+.band .btn:hover { background: #fff; }
+/* info card dialog */
+.dlg { position: fixed; inset: 0; z-index: 50; background: rgba(15, 27, 45, .72); display: none; align-items: center; justify-content: center; padding: 20px; }
+.dlg.open { display: flex; }
+.dlg .box { background: #fff; max-width: 440px; width: 100%; max-height: 100%; overflow: auto; padding: 20px; text-align: center; }
+.dlg img { width: 100%; display: block; }
+.dlg .tip { font-size: .88rem; color: var(--navy); margin-top: 10px; }
+.dlg .acts { display: flex; justify-content: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.dlg .btn { margin: 0; }
+.dlg .ghost { background: none; color: var(--navy); }
+.dlg .ghost:hover { background: none; color: var(--red); }
+.dlg .wait { padding: 90px 0; color: var(--navy); font-family: "Fraunces", serif; font-style: italic; font-size: 1.3rem; }
+footer { padding: 28px; text-align: center; color: var(--navy); font-family: "Fraunces", serif; font-style: italic; }
+
+@media (max-width: 820px) {
+  header .wrap { flex-direction: column; align-items: flex-start; gap: 6px; }
+  header nav { gap: 16px; font-size: .92rem; }
+  .wrap { padding: 0 20px; }
+  .hero { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; padding-bottom: 56px; }
+  .photo { order: -1; max-width: 340px; width: 88%; margin: 0 auto; }
+  .exp { columns: 1; }
+  .edu .row { grid-template-columns: 1fr; gap: 0; }
+  h2 { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">Richard's English<span>理查英文</span></div>
+    <nav><a href="tools.html">教學小工具</a><a href="games.html">英文小遊戲</a><a href="#card">老師資訊</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1>Richard</h1>
+      <p class="sub">英文老師</p>
+      <ul class="feat">
+        <li>美國加州灣區台裔美國人，<mark>中英文雙母語</mark>，提供道地的英文說法。</li>
+        <li>臺師大語言學碩士背景，能夠<mark>剖析英文語法</mark>，順利讓學生理解文法的形與意。</li>
+        <li>上課<mark>詼諧風趣</mark>，與學生互動良好，課程知識滿點，給予學生豐富的學習體驗。</li>
+        <li>擅長<mark>運用 AI 打造輔助工具</mark>，帶學生數位學習。</li>
+      </ul>
+    </div>
+    <div class="photo"><img src="images/richard.jpg" alt="Richard 老師" width="600" height="750"></div>
+  </section>
+
+  <section class="sec tint">
+    <div class="wrap">
+      <h2>學歷</h2>
+      <div class="edu">
+        <div class="row"><span class="lv">博士班</span><div><b>國立臺灣師範大學</b>　英語學系 語言學組</div></div>
+        <div class="row"><span class="lv">碩士</span><div><b>國立臺灣師範大學</b>　英語學系 語言學組</div></div>
+        <div class="row"><span class="lv">學士</span><div><b>國立臺北大學</b>　應用外語學系</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <h2>經歷</h2>
+      <ul class="exp">
+        <li>台灣大學兼任講師</li>
+        <li>臺灣科技大學兼任講師</li>
+        <li>陳丹尼英文高中部主編</li>
+        <li>新竹希格瑪師大補習班</li>
+        <li>光復高中講座講師</li>
+        <li>揚鵬學文理補習班</li>
+        <li>國譽文理補習班</li>
+        <li>合育文理補習班</li>
+        <li>大鼎文理補習班</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="band" id="card">
+    <div class="wrap">
+      <div><h2>索取老師資訊</h2><p>產生一張 Richard 老師的資訊小卡，方便補習班存檔或轉傳。</p></div>
+      <button class="btn" type="button" id="getCard">產生資訊小卡</button>
+    </div>
+  </section>
+</main>
+
+<footer>Richard's English · 理查英文</footer>
+<div class="dlg" id="dlg" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="box">
+    <div id="slot"></div>
+    <p class="tip">手機可長按圖片儲存，或按下方按鈕下載。</p>
+    <div class="acts"><button class="btn" type="button" id="dl">下載圖片</button><button class="btn" type="button" id="sh" hidden>分享</button><button class="btn ghost" type="button" id="cl">關閉</button></div>
+  </div>
+</div>
+
+<script>
+/* 老師資訊小卡 1080 × 1350：內容直接從頁面上讀，改網頁上的文字，小卡就會跟著改 */
+(function () {
+  var $ = function (s) { return document.querySelector(s); };
+  var all = function (s) { return Array.prototype.map.call(document.querySelectorAll(s), function (e) { return e.textContent.trim(); }); };
+  var NAME = 'Richard 老師資訊小卡.png', dlg = $('#dlg'), slot = $('#slot'), blob = null;
+  var NAVY = '#13294b', INK = '#0f1b2d', RED = '#c8372d', HL = '#ffe066';
+  var D = '"Fraunces", "Times New Roman", serif', S = '"Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+
+  function lines(x, text, w) {
+    var out = [], line = '';
+    text.split('').forEach(function (ch) { if (x.measureText(line + ch).width > w && line) { out.push(line); line = ch; } else line += ch; });
+    if (line) out.push(line); return out;
+  }
+  function draw(img) {
+    var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'), feat = all('.feat li'), exp = all('.exp li');
+    var edu = Array.prototype.map.call(document.querySelectorAll('.edu .row'), function (r) {
+      var school = r.querySelector('b').textContent.trim(), dept = r.querySelector('div').textContent.replace(school, '').trim();
+      return [school, dept + ' ' + r.querySelector('.lv').textContent.trim()];
+    });
+    x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+    /* 上方色帶 */
+    x.fillStyle = NAVY; x.fillRect(0, 0, W, 120);
+    x.fillStyle = '#fff'; x.font = 'italic 600 50px ' + D; x.fillText("Richard's English", 70, 78);
+    x.fillStyle = HL; x.font = '700 26px ' + S; x.textAlign = 'right'; x.fillText('理 查 英 文', W - 70, 74); x.textAlign = 'left';
+    /* 照片 */
+    var PX = 70, PY = 180, PW = 380, PH = 475;
+    x.fillStyle = NAVY; x.fillRect(PX + 18, PY + 18, PW, PH);
+    if (img) { var k = Math.max(PW / img.width, PH / img.height), sw = PW / k, sh = PH / k; x.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, PX, PY, PW, PH); }
+    /* 姓名與學歷 */
+    var RX = 510, y = PY + 92;
+    x.fillStyle = NAVY; x.font = '800 110px ' + D; x.fillText('Richard', RX, y);
+    x.fillStyle = RED; x.font = '700 28px ' + S; x.fillText('英 文 老 師', RX, y + 58);
+    y += 128; x.fillStyle = NAVY; x.font = '900 28px ' + S; x.fillText('學 歷', RX, y); x.fillRect(RX, y + 14, 362, 2);
+    y += 20;
+    edu.forEach(function (e) {
+      y += 46; x.fillStyle = NAVY; x.font = '700 26px ' + S; x.fillText(e[0], RX, y);
+      y += 38; x.fillStyle = INK; x.font = '400 24px ' + S; x.fillText(e[1], RX, y);
+    });
+    /* 教學特色 */
+    y = PY + PH + 100; var FX = 70, FW = W - 140;
+    x.font = '400 25px ' + S;
+    feat.forEach(function (f) {
+      lines(x, f, FW - 30).forEach(function (l, i) {
+        if (!i) { x.fillStyle = RED; x.fillRect(FX, y - 15, 10, 10); }
+        x.fillStyle = INK; x.fillText(l, FX + 30, y); y += 52;
+      });
+    });
+    /* 經歷，兩欄 */
+    y += 22; x.fillStyle = NAVY; x.font = '900 28px ' + S; x.fillText('經 歷', FX, y); x.fillRect(FX, y + 14, FW, 2);
+    var per = Math.ceil(exp.length / 2), top = y + 14;
+    x.font = '400 24px ' + S; x.fillStyle = INK;
+    exp.forEach(function (it, i) { x.fillText(it, FX + (i < per ? 0 : FW / 2), top + ((i < per ? i : i - per) + 1) * 42); });
+    /* 底部 */
+    x.fillStyle = NAVY; x.fillRect(0, H - 70, W, 70);
+    x.fillStyle = '#fff'; x.font = 'italic 400 26px ' + D; x.textAlign = 'center'; x.fillText("Richard's English · 理查英文", W / 2, H - 26); x.textAlign = 'left';
+    return c;
+  }
+  function open() {
+    dlg.classList.add('open'); dlg.setAttribute('aria-hidden', 'false');
+    slot.innerHTML = '<div class="wait">Loading…</div>'; blob = null;
+    var text = document.body.innerText + "Richard's English理查英文學歷經歷英文老師";
+    var fonts = document.fonts ? Promise.all(['italic 600 50px "Fraunces"', '800 110px "Fraunces"', 'italic 400 26px "Fraunces"', '400 25px "Noto Sans TC"', '700 26px "Noto Sans TC"', '900 28px "Noto Sans TC"'].map(function (f) { return document.fonts.load(f, text); })).catch(function () {}) : Promise.resolve();
+    var pic = new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = 'images/richard.jpg'; });
+    Promise.all([fonts, pic]).then(function (r) {
+      draw(r[1]).toBlob(function (b) {
+        blob = b; var im = new Image(); im.src = URL.createObjectURL(b); im.alt = 'Richard 老師資訊小卡';
+        slot.innerHTML = ''; slot.appendChild(im);
+        $('#sh').hidden = !(navigator.canShare && navigator.canShare({ files: [new File([b], NAME, { type: 'image/png' })] }));
+      }, 'image/png');
+    });
+  }
+  function close() { dlg.classList.remove('open'); dlg.setAttribute('aria-hidden', 'true'); }
+  $('#getCard').onclick = open;
+  $('#dl').onclick = function () { if (!blob) return; var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = NAME; document.body.appendChild(a); a.click(); a.remove(); };
+  $('#sh').onclick = function () { if (blob) navigator.share({ files: [new File([blob], NAME, { type: 'image/png' })] }).catch(function () {}); };
+  $('#cl').onclick = close;
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+})();
+</script>
+</body>
+</html>

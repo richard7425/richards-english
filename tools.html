@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Richard's English 教學小工具</title>
+<meta name="description" content="Richard's English 教學小工具：克漏字產生器、句子重組、閱讀測驗排版、單字卡、填字遊戲、文章難度分析。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,800;1,9..144,400;1,9..144,600&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #ffffff; --ink: #0f1b2d; --blood: #13294b; --wine: #3a5a8c; --gold: #c8372d; --blush: #eef4fc; --hl: #ffe066;
+  --en: "Fraunces", "Times New Roman", serif;
+  --zh: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  --frak: "Fraunces", "Times New Roman", serif;
+  --ease: cubic-bezier(.22,.8,.2,1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--zh); line-height: 1.8; -webkit-font-smoothing: antialiased; }
+button, input, textarea, select { font: inherit; color: inherit; border-radius: 0; }
+a { color: inherit; }
+
+.mast { text-align: center; padding: 30px 20px 0; }
+.mast a { text-decoration: none; }
+.brand { font-family: var(--frak); font-style: italic; font-weight: 600; color: var(--blood); font-size: clamp(2.2rem, 5.5vw, 3.4rem); line-height: 1; }
+.sub { font-weight: 700; letter-spacing: .8em; padding-left: .8em; color: var(--gold); margin-top: 10px; }
+.orn { color: var(--gold); font-family: var(--en); text-align: center; font-size: 1.3rem; letter-spacing: .6em; padding-left: .6em; }
+.back { display: inline-block; margin-top: 6px; color: var(--wine); font-size: .9rem; letter-spacing: .15em; text-decoration: none; }
+.back:hover { color: var(--blood); }
+.links { display: flex; justify-content: center; gap: 26px; flex-wrap: wrap; }
+
+.tabs { display: flex; justify-content: center; gap: 34px; margin: 26px 0 8px; flex-wrap: wrap; }
+.tab { background: none; border: 0; cursor: pointer; font-weight: 900; letter-spacing: .3em; font-size: 1.08rem; color: var(--wine); padding: 6px 2px; position: relative; }
+.tab::after { content: ""; position: absolute; left: 0; right: .3em; bottom: 0; height: 2px; background: var(--blood); transform: scaleX(0); transition: transform .45s var(--ease); }
+.tab.on { color: var(--blood); }
+.tab.on::after { transform: scaleX(1); }
+
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 26px 60px; }
+.panel { display: none; animation: rise .6s var(--ease) both; }
+.panel.on { display: block; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.intro { text-align: center; color: var(--wine); margin: 6px auto 24px; max-width: 640px; font-size: .98rem; }
+
+h3 { font-weight: 900; color: var(--blood); letter-spacing: .4em; font-size: 1rem; margin: 26px 0 10px; display: flex; align-items: center; gap: 12px; }
+h3::after { content: ""; width: 28px; height: 3px; background: var(--hl); }
+textarea { width: 100%; min-height: 190px; resize: vertical; border: 1px solid var(--ink); padding: 14px 16px; font-family: var(--en); font-size: 1.12rem; line-height: 1.7; background: #fff; outline: none; }
+textarea:focus { border-color: var(--blood); }
+.row { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; margin-top: 14px; }
+.row label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.row input[type=number] { width: 4.2em; border: 0; border-bottom: 1px solid var(--ink); padding: 2px 4px; text-align: center; background: transparent; outline: none; }
+.row input[type=text] { border: 0; border-bottom: 1px solid var(--ink); padding: 2px 4px; background: transparent; outline: none; min-width: 12em; }
+.row input[type=checkbox] { accent-color: var(--blood); width: 16px; height: 16px; }
+.btn { border: 0; cursor: pointer; padding: 10px 20px; background: var(--blood); color: #fff; font-weight: 600; letter-spacing: .2em; transition: background .3s; }
+.btn:hover { background: var(--ink); }
+.btn.ghost { background: none; color: var(--blood); padding: 10px 6px; }
+.btn.ghost:hover { color: var(--ink); background: none; }
+.note { font-size: .86rem; color: var(--wine); }
+
+/* ----- menu ----- */
+.menu { max-width: 760px; margin: 30px auto 0; border-top: 1px solid var(--gold); }
+.mi { display: grid; grid-template-columns: 3.2em 1fr auto; align-items: center; gap: 18px; padding: 22px 12px; border-bottom: 1px solid var(--gold); text-decoration: none; transition: background .3s, padding .4s var(--ease); }
+.mi:hover { background: var(--blush); padding-left: 20px; }
+.mi .no { font-family: var(--en); font-size: 1.7rem; color: var(--gold); text-align: center; }
+.mi .tx b { display: block; font-weight: 900; color: var(--blood); letter-spacing: .25em; font-size: 1.12rem; }
+.mi .tx span { display: block; color: var(--wine); font-size: .93rem; margin-top: 4px; }
+.mi .go { color: var(--gold); font-family: var(--en); font-size: 1.4rem; transition: transform .4s var(--ease); }
+.mi:hover .go { transform: translateX(6px); }
+.atmenu .tabs { display: none; }
+.alltools { color: var(--wine); text-decoration: none; font-weight: 600; letter-spacing: .2em; font-size: .95rem; padding: 6px 2px; border-right: 1px solid var(--gold); padding-right: 22px; margin-right: -8px; }
+.alltools:hover { color: var(--blood); }
+
+/* ----- cloze: picking words ----- */
+.pick { border-top: 1px solid var(--gold); border-bottom: 1px solid var(--gold); padding: 16px 4px; font-family: var(--en); font-size: 1.18rem; line-height: 2.1; min-height: 3em; }
+.pick .w { cursor: pointer; padding: 0 1px; transition: background .2s, color .2s; }
+.pick .w:hover { background: var(--blush); }
+.pick .w.sel { background: var(--blood); color: #fff; }
+.pick .empty { font-family: var(--zh); color: var(--wine); font-size: .95rem; }
+
+/* ----- worksheet (screen + print) ----- */
+.sheetbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 16px; }
+.sheet { margin-top: 18px; padding: 34px 40px; background: #fff; box-shadow: 0 2px 18px rgba(19, 41, 75, .10); font-family: "Times New Roman", var(--en), serif; font-size: 12.5pt; line-height: 19pt; }
+.sheet .t { text-align: center; font-family: var(--zh); font-weight: 900; font-size: 15pt; letter-spacing: .25em; }
+.sheet .t .org { display: block; font-size: 11.5pt; font-weight: 600; letter-spacing: .3em; color: var(--blood); margin-bottom: 2px; }
+.sheet .who { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px 18px; margin: 10px 0 16px; font-family: var(--zh); font-size: 11pt; }
+.sheet .who > span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.box { display: inline-block; vertical-align: -3pt; height: 15pt; border: 1.2px solid var(--ink); border-radius: 5px; position: relative; padding: 0 6px 0 20px; line-height: 13pt; }
+.box i { position: absolute; left: 5px; top: 0; font-style: normal; font-size: 8.5pt; color: var(--blood); font-weight: 700; }
+.box b { font-weight: 400; color: var(--wine); font-family: "Times New Roman", serif; font-style: italic; }
+.who .box { padding: 0; width: 4.5em; }
+.sheet .passage { text-align: justify; }
+.bank { margin-top: 16px; padding-top: 10px; border-top: 1px solid var(--gold); font-family: var(--en); }
+.bank .lab, .key .lab { font-family: var(--zh); font-weight: 900; color: var(--blood); letter-spacing: .3em; margin-right: 8px; }
+.bank span.it { display: inline-block; margin-right: 18px; white-space: nowrap; }
+.key { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--gold); }
+.key span.it { display: inline-block; margin-right: 16px; white-space: nowrap; }
+.key span.it i { font-style: normal; color: var(--blood); font-weight: 700; margin-right: 3px; }
+
+/* ----- scramble ----- */
+select { border: 0; border-bottom: 1px solid var(--ink); background: transparent; padding: 2px 4px; outline: none; max-width: 62vw; }
+input[type=range] { accent-color: var(--blood); vertical-align: middle; }
+.sq { margin-top: 13pt; }
+.sq .q i, .rq i.n { font-style: normal; font-weight: 700; color: var(--blood); margin-right: 6px; }
+.sq .sl { color: var(--gold); margin: 0 .5em; }
+.sq .ch { white-space: nowrap; }
+.sq .a { display: flex; align-items: flex-end; gap: 4px; margin-top: 5pt; }
+.abox { flex: 1; display: block; border: 1.2px solid var(--ink); border-radius: 5px; padding: 3pt 8pt; line-height: 19pt; }
+.abox b { font-weight: 400; color: var(--wine); font-style: italic; }
+.sq .end { font-size: 13pt; line-height: 1; padding-bottom: 2pt; }
+/* ----- reading ----- */
+.passage.para { text-indent: 2em; }
+.passage.para.split { text-indent: 0; }
+.rq { margin-top: 12pt; display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: start; }
+.rq .box.ab { width: 2.6em; padding: 0; text-align: center; margin: 2pt 8px 0 0; vertical-align: 0; }
+.rq i.n { line-height: 19pt; }
+.rq .box.ab b { font-style: normal; font-weight: 700; }
+.opts { display: grid; gap: 0 16px; margin-top: 2pt; }
+.opts.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.opts.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.opts.c1 { grid-template-columns: 1fr; }
+.opts span i { font-style: normal; margin-right: 5px; }
+.opts span.ok { color: var(--blood); font-weight: 700; }
+.warn { color: var(--blood); font-weight: 600; margin-top: 8px; min-height: 0; }
+.warn:empty { display: none; }
+/* ----- crossword ----- */
+.xw { display: flex; justify-content: center; margin: 12pt 0 14pt; overflow-x: auto; }
+.xw table { border-collapse: collapse; table-layout: fixed; flex: none; }
+.xw td { width: var(--cs); height: var(--cs); min-width: var(--cs); padding: 0; position: relative; text-align: center; vertical-align: middle; }
+.xw td.on { border: 1.2px solid var(--ink); }
+.xw td i { position: absolute; left: 1.5px; top: 1px; font-style: normal; font-size: 6.5pt; line-height: 1; color: var(--blood); font-family: "Times New Roman", serif; }
+.xw td b { font-family: "Times New Roman", serif; font-weight: 400; font-size: calc(var(--cs) * .55); color: var(--wine); }
+.clues { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; border-top: 1px solid var(--gold); padding-top: 8pt; }
+.clues .lab { font-family: var(--zh); font-weight: 900; color: var(--blood); letter-spacing: .3em; margin-bottom: 2pt; }
+.cl { font-family: var(--zh); font-size: 11pt; }
+.cl i { font-style: normal; font-weight: 700; color: var(--blood); margin-right: 5px; font-family: "Times New Roman", serif; }
+.cl .len { color: var(--wine); font-size: 9.5pt; }
+.cl b { margin-left: 8px; font-weight: 400; font-style: italic; color: var(--wine); font-family: "Times New Roman", serif; }
+/* ----- flash cards ----- */
+.cg { position: absolute; top: 12mm; left: 12mm; right: 12mm; bottom: 18mm; display: grid; z-index: 1; }
+.cd { position: relative; border: 1px dashed var(--gold); margin: 0 -1px -1px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 5mm 6mm; overflow: hidden; }
+.cd .w { font-family: var(--en); line-height: 1.2; color: var(--ink); }
+.cd .m { font-family: var(--zh); font-weight: 600; font-size: 15pt; line-height: 1.45; color: var(--ink); }
+.cg.c3 .cd .m { font-size: 13pt; }
+.cd .ex { font-family: "Times New Roman", var(--en), serif; font-style: italic; font-size: 10.5pt; line-height: 1.4; margin-top: 3mm; color: var(--wine); }
+.cg.c3 .cd .ex { font-size: 9.5pt; }
+.cd .by { position: absolute; right: 3.5mm; bottom: 2.5mm; font-family: var(--zh); font-size: 7pt; letter-spacing: .15em; color: var(--blood); }
+.kprev { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 18px; }
+.kp .lab { font-weight: 900; color: var(--blood); letter-spacing: .3em; margin-bottom: 6px; }
+.kp .frame { position: relative; overflow: hidden; box-shadow: 0 2px 18px rgba(19, 41, 75, .10); }
+.kp .frame .pg { transform-origin: top left; }
+.kprev .empty2 { grid-column: 1 / -1; }
+
+/* ----- difficulty ----- */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 26px; margin-top: 8px; }
+.stat { border-top: 2px solid var(--gold); padding-top: 8px; }
+.stat .n { font-family: var(--en); font-size: 2.2rem; line-height: 1.1; color: var(--ink); }
+.stat .l { font-size: .9rem; color: var(--wine); letter-spacing: .12em; }
+.verdict { margin-top: 26px; padding: 20px 24px; background: var(--blush); display: grid; grid-template-columns: auto 1fr; gap: 6px 26px; align-items: center; }
+.verdict .big { font-weight: 900; font-size: 1.6rem; color: var(--blood); letter-spacing: .1em; grid-row: span 2; }
+.verdict .why { font-size: .95rem; }
+.verdict .fine { font-size: .82rem; color: var(--wine); }
+.scale { margin-top: 14px; display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; font-size: .78rem; text-align: center; color: var(--wine); }
+.scale div { padding: 6px 2px; background: #eef4fc; }
+.scale div.on { background: var(--blood); color: #fff; font-weight: 700; }
+.sents { list-style: none; margin-top: 6px; }
+.sents li { display: grid; grid-template-columns: 2.4em 1fr 3.4em; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px dotted #c9d6ea; }
+.sents .no { font-family: var(--en); color: var(--gold); text-align: right; }
+.sents .tx { font-family: var(--en); font-size: 1.02rem; line-height: 1.5; }
+.sents .bar { height: 6px; background: var(--gold); margin-top: 4px; transform-origin: left; animation: grow .9s var(--ease) both; }
+.sents .ct { font-family: var(--en); text-align: right; color: var(--wine); }
+.sents li.long .bar { background: var(--blood); }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.marked { font-family: var(--en); font-size: 1.12rem; line-height: 2; text-align: justify; }
+.marked u { text-decoration: none; border-bottom: 2px solid var(--blood); color: var(--blood); }
+.legend { font-size: .86rem; color: var(--wine); margin-bottom: 6px; }
+.empty2 { text-align: center; color: var(--wine); padding: 26px 0; }
+
+footer { text-align: center; color: var(--blood); font-size: .85rem; letter-spacing: .2em; padding: 30px 20px 40px; }
+
+@media (max-width: 760px) {
+  .wrap { padding: 0 16px 50px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet { padding: 22px 16px; font-size: 11.5pt; }
+  .verdict { grid-template-columns: 1fr; }
+  .verdict .big { grid-row: auto; }
+  .scale { grid-template-columns: repeat(3, 1fr); }
+  .tabs { gap: 8px 20px; }
+  .alltools { flex-basis: 100%; text-align: center; border-right: 0; padding-right: 2px; margin-right: 0; }
+  .mi { grid-template-columns: 2.4em 1fr auto; gap: 12px; padding: 18px 6px; }
+  .mi .tx b { letter-spacing: .15em; }
+  .kprev { grid-template-columns: 1fr; }
+  .k { height: 50px; }
+  .sheet:not(.pgc) .clues { grid-template-columns: 1fr; }
+  .sheet:not(.pgc) .opts.c4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* watermark: brand name in the masthead font, light gray, behind the text */
+.wm { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-30deg); font-family: var(--frak); font-size: 66pt; line-height: 1; color: #e4ecf7; font-style: italic; font-weight: 600; white-space: nowrap; pointer-events: none; user-select: none; z-index: 0; }
+.sheet, .pg { position: relative; overflow: hidden; isolation: isolate; }
+.sheet > :not(.wm) { position: relative; z-index: 1; }
+
+/* ----- print: the worksheet is laid out again as real A4 pages ----- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+#printPages { position: fixed; left: -10000px; top: 0; visibility: hidden; }
+.pg { position: relative; width: 210mm; height: 296mm; overflow: hidden; background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.sheet.pgc { position: absolute; top: 16mm; left: 16mm; right: 16mm; bottom: 20mm; overflow: hidden; margin: 0; padding: 0; box-shadow: none; background: transparent; font-size: 12pt; line-height: 19pt; z-index: 1; }
+.pgc > :first-child { margin-top: 0; }
+.pgc .passage.cont { text-align-last: justify; }
+.pno { position: absolute; left: 0; right: 0; bottom: 9mm; text-align: center; font-family: "Times New Roman", serif; font-size: 10pt; color: var(--ink); z-index: 1; }
+@media print {
+  @page { size: A4; margin: 0; }          /* no page margin = no room for the browser's own header and footer */
+  html, body { margin: 0; padding: 0; background: #fff; }
+  body > *:not(#printPages) { display: none !important; }
+  #printPages { position: static; left: auto; visibility: visible; }
+  .pg { break-after: page; page-break-after: always; }
+  .pg:last-child { break-after: auto; page-break-after: auto; }
+  .box { border-color: #000; }
+}
+</style>
+</head>
+<body>
+<header class="mast">
+  <a href="index.html" class="brand">Richard's English</a>
+  <div class="sub">教學小工具</div>
+  <div class="links"><a class="back" href="index.html">← 回到首頁</a><a class="back" href="games.html">英文小遊戲 →</a></div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab" type="button" data-p="cloze" role="tab">克漏字產生器</button>
+  <button class="tab" type="button" data-p="scramble" role="tab">句子重組</button>
+  <button class="tab" type="button" data-p="reading" role="tab">閱讀測驗排版</button>
+  <button class="tab" type="button" data-p="cards" role="tab">單字卡</button>
+  <button class="tab" type="button" data-p="crossword" role="tab">填字遊戲</button>
+  <button class="tab" type="button" data-p="level" role="tab">文章難度分析</button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ============ 克漏字產生器 ============ -->
+  <section class="panel" id="cloze">
+    <p class="intro">貼上一篇英文文章，點選要挖空的字，或讓系統每隔幾個字自動挖一個，就能產生可以直接列印的練習卷。</p>
+
+    <h3>一　貼上文章</h3>
+    <textarea id="cIn" placeholder="在這裡貼上英文文章……" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn ghost" type="button" id="cSample">放入範例文章</button>
+    </div>
+
+    <h3>二　選擇挖空的字</h3>
+    <div class="row">
+      <label>每隔 <input type="number" id="cN" min="3" max="20" value="7"> 個字自動挖一個</label>
+      <label><input type="checkbox" id="cFirst" checked> 第一句不挖</label>
+      <span class="note">自動挖空會跳過 the、and、of 這類功能字、人名地名、縮寫（don't）和連字號複合字（well-being）。</span>
+      <button class="btn" type="button" id="cAuto">自動挖空</button>
+      <button class="btn ghost" type="button" id="cClear">全部清除</button>
+    </div>
+    <p class="note" style="margin-top:8px">也可以直接點下面的字，點一下挖空，再點一下取消。</p>
+    <div class="pick" id="cPick"><span class="empty">貼上文章後，文字會出現在這裡。</span></div>
+
+    <h3>三　練習卷</h3>
+    <div class="row">
+      <label>補習班 <input type="text" class="cram" id="cSchool" placeholder="選填，會印在標題上方"></label>
+      <label>標題 <input type="text" id="cTitle" value="克漏字練習"></label>
+      <label><input type="checkbox" id="cBank" checked> 附上字詞選項</label>
+    </div>
+    <div class="sheetbar">
+      <button class="btn" type="button" id="cPrintS">列印學生版</button>
+      <button class="btn" type="button" id="cPrintT">列印教師版</button>
+      <button class="btn ghost" type="button" id="cSee">預覽：學生版</button>
+    </div>
+    <div class="sheet" id="cSheet"></div>
+  </section>
+
+
+  <!-- ============ 句子重組 ============ -->
+  <section class="panel" id="scramble">
+    <p class="intro">貼上一篇英文文章，系統會挑出適合的句子，把每句拆成詞組並打亂順序，做成句子重組練習卷。</p>
+    <h3>一　貼上文章</h3>
+    <textarea id="sIn" placeholder="在這裡貼上英文文章……" spellcheck="false"></textarea>
+    <div class="row"><button class="btn ghost" type="button" id="sSample">放入範例文章</button></div>
+    <h3>二　出題設定</h3>
+    <div class="row">
+      <label>每組 <input type="number" id="sK" min="1" max="4" value="2"> 個字</label>
+      <label>最多 <input type="number" id="sMax" min="1" max="30" value="10"> 題</label>
+      <button class="btn ghost" type="button" id="sShuffle">重新打亂</button>
+    </div>
+    <p class="note" style="margin-top:8px">只會挑 6～25 個字、沒有引號的句子。句首字母會改成小寫，避免透露答案。</p>
+    <h3>三　練習卷</h3>
+    <div class="row">
+      <label>補習班 <input type="text" class="cram" placeholder="選填，會印在標題上方"></label>
+      <label>標題 <input type="text" id="sTitle" value="句子重組練習"></label>
+    </div>
+    <div class="sheetbar">
+      <button class="btn" type="button" id="sPrintS">列印學生版</button>
+      <button class="btn" type="button" id="sPrintT">列印教師版</button>
+      <button class="btn ghost" type="button" id="sSee">預覽：學生版</button>
+    </div>
+    <div class="sheet" id="sSheet"></div>
+  </section>
+
+  <!-- ============ 閱讀測驗排版 ============ -->
+  <section class="panel" id="reading">
+    <p class="intro">把文章和題目貼進來，系統會排成學測閱讀測驗的格式。選項可以隨機重新排列，教師版會附上對應的答案。</p>
+    <h3>一　貼上文章</h3>
+    <textarea id="rPas" placeholder="在這裡貼上英文文章，段落之間空一行……" spellcheck="false"></textarea>
+    <h3>二　貼上題目</h3>
+    <p class="note">每題先寫題號和題目，下面接 (A)～(D) 選項，最後一行寫「答案：B」；也可以在正確選項前面加 *。</p>
+    <textarea id="rQs" placeholder="1. What is the passage mainly about?&#10;(A) ……&#10;(B) ……&#10;(C) ……&#10;(D) ……&#10;答案：B" spellcheck="false"></textarea>
+    <div class="row"><button class="btn ghost" type="button" id="rSample">放入範例</button></div>
+    <h3>三　試卷</h3>
+    <div class="row">
+      <label>補習班 <input type="text" class="cram" placeholder="選填，會印在標題上方"></label>
+      <label>標題 <input type="text" id="rTitle" value="閱讀測驗"></label>
+      <label><input type="checkbox" id="rShuf"> 選項隨機排列</label>
+      <button class="btn ghost" type="button" id="rReshuffle">重新打亂</button>
+    </div>
+    <p class="note" style="margin-top:8px">選項裡有 all of the above、both (A) and (B) 這類寫法的題目，不會打亂。</p>
+    <p class="warn" id="rWarn"></p>
+    <div class="sheetbar">
+      <button class="btn" type="button" id="rPrintS">列印學生版</button>
+      <button class="btn" type="button" id="rPrintT">列印教師版</button>
+      <button class="btn ghost" type="button" id="rSee">預覽：學生版</button>
+    </div>
+    <div class="sheet" id="rSheet"></div>
+  </section>
+
+  <!-- ============ 單字卡 ============ -->
+  <section class="panel" id="cards">
+    <p class="intro">輸入單字和解釋，產生可以印出來、剪開使用的雙面單字卡。</p>
+    <h3>一　輸入單字</h3>
+    <p class="note">一行一個單字，格式是「單字 | 中文解釋 | 例句」，例句可以不填。從 Excel 複製的欄位也可以直接貼上。</p>
+    <textarea id="kIn" placeholder="abandon (v.) | 放棄；拋棄 | They had to abandon the plan." spellcheck="false"></textarea>
+    <div class="row"><button class="btn ghost" type="button" id="kSample">放入範例</button></div>
+    <h3>二　版面</h3>
+    <div class="row">
+      <label>每頁 <select id="kPer"><option value="8">8 張</option><option value="12">12 張</option></select></label>
+      <label>補習班 <input type="text" class="cram" placeholder="選填，會印在標題上方"></label>
+    </div>
+    <p class="note" style="margin-top:8px">雙面列印時請選「長邊翻頁」。背面已經左右對調，剪開後正反面會對齊。補習班名稱會印在背面右下角。</p>
+    <div class="sheetbar"><button class="btn" type="button" id="kPrint">列印單字卡</button></div>
+    <div class="kprev" id="kPrev"></div>
+  </section>
+
+  <!-- ============ 填字遊戲 ============ -->
+  <section class="panel" id="crossword">
+    <p class="intro">輸入單字和提示，系統會自動把單字交錯排成填字遊戲，產生可以直接列印的練習卷。</p>
+    <h3>一　輸入單字</h3>
+    <p class="note">一行一個單字，格式是「單字 | 提示」，提示可以寫中文意思或英文解釋。最多 30 個字。</p>
+    <textarea id="xIn" placeholder="ocean | 海洋" spellcheck="false"></textarea>
+    <div class="row"><button class="btn ghost" type="button" id="xSample">放入範例</button><button class="btn ghost" type="button" id="xShuffle">重新排列</button></div>
+    <p class="warn" id="xWarn"></p>
+    <h3>二　練習卷</h3>
+    <div class="row">
+      <label>補習班 <input type="text" class="cram" placeholder="選填，會印在標題上方"></label>
+      <label>標題 <input type="text" id="xTitle" value="填字遊戲"></label>
+    </div>
+    <div class="sheetbar">
+      <button class="btn" type="button" id="xPrintS">列印學生版</button>
+      <button class="btn" type="button" id="xPrintT">列印教師版</button>
+      <button class="btn ghost" type="button" id="xSee">預覽：學生版</button>
+    </div>
+    <div class="sheet" id="xSheet"></div>
+  </section>
+
+  <!-- ============ 文章難度分析 ============ -->
+  <section class="panel" id="level">
+    <p class="intro">貼上一篇英文文章，分析句子長度、字彙難度與可讀性指數，幫你判斷這篇文章大概適合哪個程度的學生。</p>
+
+    <h3>一　貼上文章</h3>
+    <textarea id="lIn" placeholder="在這裡貼上英文文章……" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn" type="button" id="lGo">開始分析</button>
+      <button class="btn ghost" type="button" id="lSample">放入範例文章</button>
+    </div>
+    <div id="lOut"></div>
+  </section>
+</main>
+
+<footer>Richard's English · 理查英文</footer>
+
+<script>
+var SAMPLE = "Every morning, Mrs. Lin opens her small bakery before the sun comes up. The smell of fresh bread drifts down the quiet street, and soon a line of sleepy customers forms outside her door. Most of them are regulars who have been coming for years. Some stop by on their way to work, while others bring their children for a warm treat before school. Running the bakery is not easy. Mrs. Lin often works fourteen hours a day, and the price of flour keeps rising. Still, she refuses to raise her prices too much, because she believes good food should be affordable for everyone in the neighborhood. When people ask her why she works so hard, she simply smiles and says that a full stomach makes a kind heart. For her, the bakery is not only a business but also a way to bring the community together.";
+
+var R_PAS = "Many cities in Taiwan are famous for their night markets, where people gather after work to eat, shop, and relax. Although the food stalls are the main attraction, night markets also play an important role in local economies. Small vendors can start a business with little money, and some of them later open their own restaurants.\n\nHowever, night markets also face challenges. Neighbors often complain about noise and trash, and some young people now prefer to order food online instead of walking through crowded streets. To stay popular, several markets have introduced cashless payment, cleaner seating areas, and special events such as live music. These changes show that even a traditional activity must adapt to new habits in order to survive.";
+var R_QS = "1. What is the passage mainly about?\n(A) How to start a restaurant in Taiwan\n(B) The role of night markets and how they are changing\n(C) Why young people dislike street food\n(D) The history of cashless payment\n答案：B\n2. According to the passage, which is NOT a problem that night markets face?\n(A) Noise\n(B) Trash\n(C) Online food orders\n(D) A lack of food stalls\n答案：D\n3. What does the word \"adapt\" in the last sentence most likely mean?\n(A) change\n(B) refuse\n(C) forget\n(D) borrow\n答案：A\n4. What have some night markets done to stay popular?\n(A) Introduced cashless payment\n(B) Made their seating areas cleaner\n(C) Held special events\n(D) All of the above\n答案：D";
+var X_SAMPLE = "ocean | 海洋\nlibrary | 圖書館\numbrella | 雨傘\nbreakfast | 早餐\nteacher | 老師\nisland | 島嶼\njourney | 旅程\nvolcano | 火山\nhonest | 誠實的\nfestival | 節慶\nbridge | 橋\ncamera | 相機";
+var K_SAMPLE = "abandon (v.) | 放棄；拋棄 | They had to abandon the old car on the road.\nreluctant (adj.) | 不情願的 | She was reluctant to speak in front of the class.\nconsequence (n.) | 後果 | Every choice has a consequence.\nefficient (adj.) | 有效率的 | The new train is far more efficient.\ngenerous (adj.) | 慷慨的 | He is always generous with his time.\ninevitable (adj.) | 不可避免的 | Change is inevitable.\nnegotiate (v.) | 協商；談判 | The two sides agreed to negotiate.\nremarkable (adj.) | 非凡的；值得注意的 | She made remarkable progress this year.\nsustainable (adj.) | 可持續的 | We need more sustainable energy.";
+
+/* ---------- tabs ---------- */
+/* no hash = the menu; #cloze, #cards … = that tool. The browser's back button returns to the menu. */
+function route() {
+  var h = location.hash.slice(1), panel = h && document.getElementById(h);
+  if (!panel || !panel.classList.contains('panel')) h = 'cloze';
+  document.querySelectorAll('.panel').forEach(function (p) { p.classList.toggle('on', p.id === h); });
+  document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.p === h); });
+  if (h === 'cards' && typeof kScale === 'function' && window.kReady) setTimeout(kScale, 30);
+}
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.onclick = function () { if (location.hash.slice(1) !== t.dataset.p) location.hash = t.dataset.p; };
+});
+window.addEventListener('hashchange', function () { route(); window.scrollTo(0, 0); });
+
+function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var WORD = /[A-Za-z]+(?:['’\-][A-Za-z]+)*/g;
+
+/* =================== 共用：練習卷 =================== */
+var WM = '<div class="wm" aria-hidden="true">Richard’s English</div>';
+function $(id) { return document.getElementById(id); }
+function cramName() { var f = document.querySelector('.cram'); return f ? f.value.trim() : ''; }
+function titleHTML(titleId, def) {
+  var t = esc($(titleId).value.trim() || def), s = esc(cramName());
+  return (s ? '<span class="org">' + s + '</span>' : '') + t;
+}
+function headHTML(titleId, def) {
+  return '<div class="hd"><div class="t">' + titleHTML(titleId, def) + '</div>' +
+    '<div class="who"><span>學校 <span class="box" style="width:9em"></span></span><span>姓名 <span class="box" style="width:7em"></span></span></div></div>';
+}
+function wordPieces(text) { return (text.match(/\S+\s*/g) || []).map(esc); }
+function docHTML(doc) {
+  return doc.head + doc.blocks.map(function (b) {
+    return typeof b === 'string' ? b : '<div class="' + b.cls + '">' + b.pieces.join('') + '</div>';
+  }).join('');
+}
+function optLabel(k) { return k < 26 ? String.fromCharCode(65 + k) : String.fromCharCode(64 + Math.floor(k / 26)) + String.fromCharCode(65 + k % 26); }   /* A…Z, AA, AB… */
+function shuffledNotSame(arr) {                        /* never returns the original order */
+  if (arr.length < 2) return arr.slice();
+  var a;
+  for (var tries = 0; tries < 50; tries++) {
+    a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[j]; a[j] = x; }
+    if (a.some(function (v, k) { return v !== arr[k]; })) return a;
+  }
+  return arr.slice().reverse();
+}
+function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+
+/* lay a worksheet out on A4 pages: blocks move to the next page whole, flowing text breaks between words */
+function paginate(doc) {
+  var old = $('printPages'); if (old) old.remove();
+  if (!doc) return;
+  var host = document.createElement('div'); host.id = 'printPages'; document.body.appendChild(host);
+  var pages = [], c;
+  function addPage(inner) {
+    var pg = document.createElement('div'); pg.className = 'pg';
+    pg.innerHTML = WM + inner + '<div class="pno"></div>';
+    host.appendChild(pg); pages.push(pg); return pg;
+  }
+  if (doc.pages) doc.pages.forEach(addPage);
+  else {
+    var newPage = function () { c = addPage('<div class="sheet pgc"></div>').querySelector('.pgc'); };
+    var fits = function () { return c.scrollHeight <= c.clientHeight + 1; };
+    var block = function (html) {
+      var d = document.createElement('div'); d.innerHTML = html; var el = d.firstElementChild;
+      c.appendChild(el);
+      if (!fits() && c.children.length > 1) { el.remove(); newPage(); c.appendChild(el); }
+    };
+    var flow = function (b) {
+      var P = b.pieces, i = 0, first = true;
+      while (i < P.length) {
+        var div = document.createElement('div'); div.className = b.cls + (first ? '' : ' split'); c.appendChild(div);
+        div.innerHTML = P.slice(i).join('');
+        if (fits()) return;
+        var lo = i, hi = P.length;                       /* lo pieces fit, hi do not */
+        while (hi - lo > 1) { var mid = (lo + hi) >> 1; div.innerHTML = P.slice(i, mid).join(''); if (fits()) lo = mid; else hi = mid; }
+        var j = lo; while (j > i && !/(\s|<br>)$/.test(P[j - 1])) j--;   /* end the page after a space, never mid-word */
+        if (j > i) lo = j;
+        if (lo === i) { if (c.children.length > 1) { div.remove(); newPage(); continue; } lo = i + 1; }
+        div.innerHTML = P.slice(i, lo).join('');
+        if (!/<br>\s*$/.test(P[lo - 1])) div.classList.add('cont');
+        i = lo; first = false; newPage();
+      }
+    };
+    newPage();
+    block(doc.head);
+    doc.blocks.forEach(function (b) { if (typeof b === 'string') block(b); else flow(b); });
+  }
+  pages.forEach(function (pg, k) { pg.querySelector('.pno').textContent = (k + 1) + ' / ' + pages.length; });
+}
+
+var TOOLS = [];
+function Tool(p, build, emptyMsg, titleId, def) {
+  var t = { view: 'student', el: $(p + 'Sheet'), doc: null, build: build };
+  t.render = function () {
+    t.doc = build(t.view === 'teacher');
+    if (!t.el) return;
+    if (!t.doc) { t.el.innerHTML = WM + '<div class="t">' + titleHTML(titleId, def) + '</div><p class="empty2">' + emptyMsg + '</p>'; return; }
+    t.el.innerHTML = WM + docHTML(t.doc);
+  };
+  var see = $(p + 'See');
+  if (see) see.onclick = function () { t.view = t.view === 'student' ? 'teacher' : 'student'; see.textContent = '預覽：' + (t.view === 'student' ? '學生版' : '教師版'); t.render(); };
+  if ($(p + 'PrintS')) $(p + 'PrintS').onclick = function () { printTool(t, 'student'); };
+  if ($(p + 'PrintT')) $(p + 'PrintT').onclick = function () { printTool(t, 'teacher'); };
+  if (titleId && $(titleId)) $(titleId).addEventListener('input', function () { t.render(); });
+  TOOLS.push(t);
+  return t;
+}
+function printTool(t, v) {
+  /* inside an embedded preview the browser blocks the print dialog silently */
+  var framed = false; try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  if (framed) {
+    var n = $('printHint');
+    if (!n) { n = document.createElement('div'); n.id = 'printHint';
+      n.style.cssText = 'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2a44;color:#fff;padding:12px 18px;font-size:15px;z-index:99;max-width:90vw;text-align:center';
+      document.body.appendChild(n); }
+    n.textContent = '預覽視窗不能列印，請用瀏覽器（Safari、Chrome）打開網頁再按一次。';
+    n.style.display = 'block'; clearTimeout(n._t); n._t = setTimeout(function () { n.style.display = 'none'; }, 5000);
+  }
+  var keep = t.view; t.view = v; t.render();
+  if (!t.doc) { t.view = keep; t.render(); return; }
+  paginate(t.doc);
+  var done = false;
+  function restore() { if (done) return; done = true; t.view = keep; t.render(); var pp = $('printPages'); if (pp) pp.remove(); window.removeEventListener('afterprint', restore); }
+  window.addEventListener('afterprint', restore);
+  window.print();                         /* called directly in the click so phones allow it */
+  setTimeout(restore, 60000);              /* safety net if afterprint never fires */
+}
+
+/* =================== 共用：斷字與挖空 =================== */
+function tokenize(text) {
+  var out = [], last = 0, m; WORD.lastIndex = 0;
+  while ((m = WORD.exec(text))) {
+    if (m.index > last) out.push({ t: text.slice(last, m.index), w: false });
+    out.push({ t: m[0], w: true });
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push({ t: text.slice(last), w: false });
+  return out;
+}
+var ABBR = /^(Mr|Mrs|Ms|Dr|St|Jr|Sr|Prof|vs|etc|No)$/;
+var FUNC = new Set(('a an the and or but nor so yet for of to in on at by with from into onto about above below over under after before since until than as if '+
+  'is am are was were be been being do does did have has had will would shall should can could may might must '+
+  'i me my mine you your yours he him his she her hers it its we us our ours they them their theirs this that these those '+
+  'who whom whose which what when where why how not no all any some each every both either neither one other such own same '+
+  'there here then too very just only also more most much many few less least out up down off again once').split(' '));
+function isSentenceEnd(toks, i) {          /* a punctuation token that really ends a sentence, not "Mrs." */
+  var k = toks[i]; if (!k || k.w || !/[.!?]/.test(k.t)) return false;
+  var prev = toks[i - 1];
+  return !(prev && prev.w && /^\./.test(k.t) && ABBR.test(prev.t));
+}
+function properNouns(toks) {      /* words capitalised mid-sentence, or capitalised at a sentence start but never seen in lower case */
+  var midCap = new Set(), lower = new Set(), caps = new Set(), ss = true;
+  toks.forEach(function (k, i) {
+    if (!k.w) { if (isSentenceEnd(toks, i)) ss = true; return; }
+    var lw = k.t.toLowerCase();
+    if (/^[a-z]/.test(k.t)) lower.add(lw); else { caps.add(lw); if (!ss) midCap.add(lw); }
+    ss = false;
+  });
+  var f = function (w) { var lw = w.toLowerCase(); return midCap.has(lw) || (/^[A-Z]/.test(w) && !lower.has(lw)); };
+  f.mid = function (w) { return midCap.has(w.toLowerCase()); };
+  return f;
+}
+function autoPick(toks, n, skipFirst) {
+  var chosen = new Set(), start = 0;
+  if (skipFirst) { for (var i = 0; i < toks.length; i++) if (isSentenceEnd(toks, i)) { start = i + 1; break; } }
+  var isProper = properNouns(toks), count = 0;
+  for (var j = start; j < toks.length; j++) {
+    var k = toks[j]; if (!k.w) continue;
+    count++;
+    var eligible = k.t.length >= 3 && !FUNC.has(k.t.toLowerCase()) && !isProper(k.t) && !ABBR.test(k.t) && !/['’\-]/.test(k.t);
+    if (count >= n && eligible) { chosen.add(j); count = 0; }
+  }
+  return chosen;
+}
+function blankPieces(toks, chosen, teacher) {
+  var idx = Array.from(chosen).sort(function (a, b) { return a - b; }), num = {};
+  idx.forEach(function (i, k) { num[i] = k + 1; });
+  var pieces = toks.map(function (k, i) {
+    if (!k.w) return esc(k.t).replace(/\n/g, '<br>');
+    if (!(i in num)) return esc(k.t);
+    var w = Math.max(4.5, k.t.length * .62 + 1.6);
+    return '<span class="box" style="min-width:' + w + 'em"><i>' + num[i] + '</i>' + (teacher ? '<b>' + esc(k.t) + '</b>' : '') + '</span>';
+  });
+  return { pieces: pieces, answers: idx.map(function (i) { return toks[i].t; }) };
+}
+
+/* the cram-school name is shared by every tool and remembered on this device */
+document.querySelectorAll('.cram').forEach(function (f) {
+  try { f.value = localStorage.getItem('de_cram') || ''; } catch (e) {}
+  f.addEventListener('input', function () {
+    document.querySelectorAll('.cram').forEach(function (g) { if (g !== f) g.value = f.value; });
+    try { localStorage.setItem('de_cram', f.value); } catch (e) {}
+    TOOLS.forEach(function (t) { t.render(); });
+  });
+});
+
+/* =================== 克漏字產生器 =================== */
+var cIn = $('cIn'), cPick = $('cPick');
+var tokens = [], chosen = new Set();
+function renderPick() {
+  if (!tokens.length) { cPick.innerHTML = '<span class="empty">貼上文章後，文字會出現在這裡。</span>'; return; }
+  cPick.innerHTML = tokens.map(function (k, i) {
+    if (!k.w) return esc(k.t).replace(/\n/g, '<br>');
+    return '<span class="w' + (chosen.has(i) ? ' sel' : '') + '" data-i="' + i + '">' + esc(k.t) + '</span>';
+  }).join('');
+}
+var bankOrder = null, bankKey = '';
+var cloze = Tool('c', function (teacher) {
+  if (!tokens.length) return null;
+  var r = blankPieces(tokens, chosen, teacher), blocks = [{ cls: 'passage', pieces: r.pieces }], answers = r.answers;
+  var bank = $('cBank').checked && answers.length;
+  if (bank) {
+    var key = answers.join('|');
+    if (key !== bankKey) { bankOrder = shuffledNotSame(answers.map(function (a) { return a.toLowerCase(); })); bankKey = key; }
+    blocks.push('<div class="bank"><span class="lab">字詞選項</span>' + bankOrder.map(function (w, k) { return '<span class="it">(' + optLabel(k) + ') ' + esc(w) + '</span>'; }).join('') + '</div>');
+  }
+  if (teacher && answers.length) {
+    blocks.push('<div class="key"><span class="lab">答案</span>' + answers.map(function (a, k) {
+      var letter = bank ? ' (' + optLabel(bankOrder.indexOf(a.toLowerCase())) + ')' : '';
+      return '<span class="it"><i>' + (k + 1) + '.</i>' + esc(a) + letter + '</span>';
+    }).join('') + '</div>');
+  }
+  return { head: headHTML('cTitle', '克漏字練習'), blocks: blocks };
+}, '貼上文章並選擇挖空的字之後，練習卷會出現在這裡。', 'cTitle', '克漏字練習');
+function renderSheet() { cloze.render(); }
+cPick.addEventListener('click', function (e) {
+  var s = e.target.closest('.w'); if (!s) return;
+  var i = +s.dataset.i;
+  if (chosen.has(i)) chosen.delete(i); else chosen.add(i);
+  s.classList.toggle('sel'); renderSheet();
+});
+function load() { tokens = tokenize(cIn.value); chosen = new Set(); renderPick(); renderSheet(); }
+var loadT; cIn.addEventListener('input', function () { clearTimeout(loadT); loadT = setTimeout(load, 250); });
+$('cSample').onclick = function () { cIn.value = SAMPLE; load(); };
+$('cClear').onclick = function () { chosen = new Set(); renderPick(); renderSheet(); };
+$('cAuto').onclick = function () {
+  if (!tokens.length) return;
+  var n = Math.max(3, Math.min(20, parseInt($('cN').value, 10) || 7));
+  chosen = autoPick(tokens, n, $('cFirst').checked);
+  renderPick(); renderSheet();
+};
+$('cBank').addEventListener('change', renderSheet);
+
+/* =================== 句子重組 =================== */
+var sIn = $('sIn'), sOrder = {};
+function scrambleItems() {
+  var text = sIn.value.trim(); if (!text) return [];
+  var k = Math.max(1, Math.min(4, parseInt($('sK').value, 10) || 2));
+  var max = Math.max(1, Math.min(30, parseInt($('sMax').value, 10) || 10));
+  var isProper = properNouns(tokenize(text)), out = [];
+  splitSentences(text).forEach(function (s) {
+    if (out.length >= max || /["“”‘]/.test(s) || !/[.!?]$/.test(s)) return;
+    var n = WORDS(s).length; if (n < 6 || n > 25) return;
+    var end = s.slice(-1), body = s.slice(0, -1).trim();
+    var words = body.split(/\s+/), first = words[0].replace(/^[^A-Za-z]+/, '').match(WORD);
+    var shown = words.slice();
+    if (first && first[0] !== 'I' && !ABBR.test(first[0]) && !isProper.mid(first[0])) shown[0] = shown[0].replace(/[A-Z]/, function (c) { return c.toLowerCase(); });
+    var chunks = [], cur = [];                       /* k words a group, and a comma always closes a group */
+    shown.forEach(function (w) { cur.push(w); if (cur.length >= k || /[,;:]$/.test(w)) { chunks.push(cur.join(' ')); cur = []; } });
+    if (cur.length) chunks.push(cur.join(' '));
+    if (chunks.length < 3) return;
+    var key = k + '|' + body;
+    if (!sOrder[key]) {
+      var ord;
+      for (var tries = 0; tries < 30; tries++) { ord = shuffledNotSame(range(chunks.length)); if (ord[0] !== 0) break; }   /* don't give away the opening */
+      sOrder[key] = ord;
+    }
+    out.push({ chunks: sOrder[key].map(function (j) { return chunks[j]; }), answer: body, end: end, n: n });
+  });
+  return out;
+}
+var scramble = Tool('s', function (teacher) {
+  var items = scrambleItems(); if (!items.length) return null;
+  var blocks = items.map(function (it, i) {
+    var lines = it.n > 13 ? 2 : 1;
+    return '<div class="sq"><div class="q"><i>' + (i + 1) + '.</i><span class="chs">' +
+      it.chunks.map(function (c) { return '<span class="ch">' + esc(c) + '</span>'; }).join('<span class="sl">/</span>') + '</span></div>' +
+      '<div class="a"><span class="abox" style="min-height:' + (lines * 26 + 4) + 'pt">' + (teacher ? '<b>' + esc(it.answer) + '</b>' : '') + '</span><span class="end">' + esc(it.end) + '</span></div></div>';
+  });
+  return { head: headHTML('sTitle', '句子重組練習'), blocks: blocks };
+}, '貼上文章之後，練習卷會出現在這裡。只會挑 6～25 個字、沒有引號的句子。', 'sTitle', '句子重組練習');
+var sT; sIn.addEventListener('input', function () { clearTimeout(sT); sT = setTimeout(scramble.render, 250); });
+['sK', 'sMax'].forEach(function (id) { $(id).addEventListener('input', scramble.render); });
+$('sSample').onclick = function () { sIn.value = SAMPLE; scramble.render(); };
+$('sShuffle').onclick = function () { sOrder = {}; scramble.render(); };
+
+/* =================== 閱讀測驗排版 =================== */
+var rOrder = {}, rWarn = $('rWarn');
+function parseQuestions(text) {
+  var qs = [], cur = null, warn = [];
+  function addOpt(letter, body) {
+    if (!cur) return;
+    var star = /^\*/.test(body); body = body.replace(/^\*\s*/, '').trim();
+    if (star) cur.ans = cur.opts.length;
+    cur.opts.push(body);
+  }
+  text.replace(/\r/g, '').split('\n').forEach(function (line) {
+    var L = line.trim(); if (!L) return;
+    var m;
+    if ((m = L.match(/^(?:答案|正解|ans(?:wer)?)\s*[:：]?\s*\(?\s*([A-Ea-e])\s*\)?/i))) { if (cur) cur.ans = m[1].toUpperCase().charCodeAt(0) - 65; return; }
+    if (/\(\s*[A-E]\s*\).*\(\s*[B-E]\s*\)/.test(L) && !/^\d/.test(L)) {        /* several options on one line */
+      var re = /(\*?)\s*\(\s*([A-E])\s*\)\s*(.*?)(?=\s*\*?\s*\(\s*[A-E]\s*\)|$)/g, o;
+      while ((o = re.exec(L))) { if (!o[0]) { re.lastIndex++; continue; } addOpt(o[2], o[1] + o[3].trim()); }
+      return;
+    }
+    if ((m = L.match(/^(\*?)\s*\(?\s*([A-Ea-e])\s*[).．、]\s*(.+)$/)) && cur && (cur.opts.length || cur.stem)) { addOpt(m[2], m[1] + m[3]); return; }
+    if ((m = L.match(/^(\d{1,3})\s*[.、．)]\s*(.*)$/))) { cur = { no: +m[1], stem: m[2], opts: [], ans: -1 }; qs.push(cur); return; }
+    if (cur && !cur.opts.length) cur.stem += (cur.stem ? ' ' : '') + L;
+    else if (cur) cur.opts[cur.opts.length - 1] += ' ' + L;
+  });
+  qs.forEach(function (q, i) {
+    if (q.opts.length < 2) warn.push('第 ' + (i + 1) + ' 題找不到選項');
+    else if (q.ans < 0 || q.ans >= q.opts.length) warn.push('第 ' + (i + 1) + ' 題沒有標答案');
+  });
+  return { qs: qs, warn: warn };
+}
+var LOCK = /\b(all|none|both|neither) of (the )?(above|these|them)\b|\(\s*[A-E]\s*\)|\b(?:A|B|C|D) and (?:A|B|C|D)\b/i;
+var reading = Tool('r', function (teacher) {
+  var pas = $('rPas').value.trim(), parsed = parseQuestions($('rQs').value);
+  rWarn.textContent = parsed.warn.length ? '請檢查：' + parsed.warn.join('、') + '。' : '';
+  if (!pas && !parsed.qs.length) return null;
+  var blocks = pas.split(/\n\s*\n|\n/).filter(function (p) { return p.trim(); }).map(function (p) { return { cls: 'passage para', pieces: wordPieces(p.trim()) }; });
+  var shuf = $('rShuf').checked, first = parsed.qs.length ? parsed.qs[0].no : 1, key = [];
+  parsed.qs.forEach(function (q, i) {
+    var k = q.stem + '|' + q.opts.join('|'), perm = range(q.opts.length);
+    if (shuf && !q.opts.some(function (o) { return LOCK.test(o); })) {
+      if (!rOrder[k]) rOrder[k] = shuffledNotSame(perm);
+      perm = rOrder[k];
+    }
+    var ans = q.ans >= 0 ? perm.indexOf(q.ans) : -1, n = first + i;
+    var maxLen = Math.max.apply(null, q.opts.map(function (o) { return o.length; }).concat([0]));
+    var cols = maxLen <= 16 && q.opts.length === 4 ? 'c4' : maxLen <= 38 ? 'c2' : 'c1';
+    key.push('<span class="it"><i>' + n + '.</i>' + (ans >= 0 ? optLabel(ans) : '？') + '</span>');
+    blocks.push('<div class="rq"><span class="box ab">' + (teacher && ans >= 0 ? '<b>' + optLabel(ans) + '</b>' : '') + '</span><i class="n">' + n + '.</i><div class="qb"><div class="stem">' + esc(q.stem) + '</div>' +
+      '<div class="opts ' + cols + '">' + perm.map(function (j, p) { return '<span' + (teacher && p === ans ? ' class="ok"' : '') + '><i>(' + optLabel(p) + ')</i>' + esc(q.opts[j]) + '</span>'; }).join('') + '</div></div></div>');
+  });
+  if (teacher && key.length) blocks.push('<div class="key"><span class="lab">答案</span>' + key.join('') + '</div>');
+  return { head: headHTML('rTitle', '閱讀測驗'), blocks: blocks };
+}, '貼上文章和題目之後，排好的試卷會出現在這裡。', 'rTitle', '閱讀測驗');
+var rT; ['rPas', 'rQs'].forEach(function (id) { $(id).addEventListener('input', function () { clearTimeout(rT); rT = setTimeout(reading.render, 250); }); });
+$('rShuf').addEventListener('change', reading.render);
+$('rReshuffle').onclick = function () { rOrder = {}; reading.render(); };
+$('rSample').onclick = function () { $('rPas').value = R_PAS; $('rQs').value = R_QS; reading.render(); };
+
+/* =================== 單字卡 =================== */
+var kIn = $('kIn'), kPrev = $('kPrev');
+function kItems() {
+  return kIn.value.replace(/\r/g, '').split('\n').map(function (l) {
+    var p = l.split(/\t|\s*[|｜]\s*/).map(function (x) { return x.trim(); });
+    return p[0] ? { w: p[0], m: p[1] || '', ex: p[2] || '' } : null;
+  }).filter(Boolean);
+}
+function kFit(text, base, room) { return Math.max(base * .5, Math.min(base, base * room / Math.max(1, text.length))).toFixed(1); }
+var cards = Tool('k', function () {
+  var items = kItems(); if (!items.length) return null;
+  var per = +$('kPer').value, cols = per === 12 ? 3 : 2, rows = 4, by = esc(cramName()), pages = [];
+  var wBase = cols === 3 ? 19 : 24, wRoom = cols === 3 ? 11 : 13;
+  for (var s = 0; s < items.length; s += per) {
+    var group = items.slice(s, s + per), front = [], back = [];
+    for (var r = 0; r < rows; r++) {
+      var rowF = [], rowB = [];
+      for (var c = 0; c < cols; c++) {
+        var it = group[r * cols + c];
+        rowF.push('<div class="cd">' + (it ? '<div class="w" style="font-size:' + kFit(it.w, wBase, wRoom) + 'pt">' + esc(it.w) + '</div>' : '') + '</div>');
+        rowB.push('<div class="cd">' + (it ? '<div class="m">' + esc(it.m) + '</div>' + (it.ex ? '<div class="ex">' + esc(it.ex) + '</div>' : '') + (by ? '<div class="by">' + by + '</div>' : '') : '') + '</div>');
+      }
+      front = front.concat(rowF); back = back.concat(rowB.reverse());   /* back side mirrored for long-edge duplex */
+    }
+    var grid = 'grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr)';
+    pages.push('<div class="cg c' + cols + '" style="' + grid + '">' + front.join('') + '</div>');
+    pages.push('<div class="cg c' + cols + '" style="' + grid + '">' + back.join('') + '</div>');
+  }
+  return { pages: pages };
+});
+cards.render = function () {
+  cards.doc = cards.build(false);
+  if (!cards.doc) { kPrev.innerHTML = '<p class="empty2">輸入單字之後，單字卡的正面和背面會出現在這裡。</p>'; return; }
+  kPrev.innerHTML = cards.doc.pages.slice(0, 2).map(function (p, i) {
+    return '<div class="kp"><div class="lab">' + (i ? '背面' : '正面') + '</div><div class="frame"><div class="pg">' + WM + p + '</div></div></div>';
+  }).join('');
+  kScale();
+};
+function kScale() {
+  kPrev.querySelectorAll('.frame').forEach(function (f) {
+    var pg = f.querySelector('.pg'); if (!pg) return;
+    var s = f.clientWidth / pg.offsetWidth; pg.style.transform = 'scale(' + s + ')'; f.style.height = (pg.offsetHeight * s) + 'px';
+  });
+}
+window.addEventListener('resize', kScale);
+var kT; kIn.addEventListener('input', function () { clearTimeout(kT); kT = setTimeout(cards.render, 250); });
+$('kPer').addEventListener('change', cards.render);
+$('kSample').onclick = function () { kIn.value = K_SAMPLE; cards.render(); };
+$('kPrint').onclick = function () { printTool(cards, 'student'); };
+window.kReady = true;
+
+TOOLS.forEach(function (t) { t.render(); });
+
+/* =================== 填字遊戲 =================== */
+var xIn = $('xIn'), xWarn = $('xWarn'), xSeed = 1;
+function xItems() {
+  return xIn.value.replace(/\r/g, '').split('\n').map(function (l) {
+    var p = l.split(/\t|\s*[|｜]\s*/).map(function (s) { return s.trim(); });
+    var ans = (p[0] || '').toUpperCase().replace(/[^A-Z]/g, '');
+    return ans.length >= 2 ? { ans: ans, word: p[0], clue: p[1] || '' } : null;
+  }).filter(Boolean);
+}
+function xRand(seed) { return function () { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }; }
+function xBuild(items, seed) {
+  var rnd = xRand(seed), best = null;
+  for (var attempt = 0; attempt < 40; attempt++) {
+    var order = items.slice().sort(function (a, b) { return b.ans.length - a.ans.length; });
+    if (attempt) { var first = order.shift(); for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = order[i]; order[i] = order[j]; order[j] = t; } order.unshift(first); }
+    var G = {}, placed = [], left = [];
+    var at = function (r, c) { return G[r + ',' + c]; };
+    var fits = function (w, r0, c0, d) {
+      var dr = d ? 1 : 0, dc = d ? 0 : 1, inter = 0;
+      if (at(r0 - dr, c0 - dc) || at(r0 + dr * w.length, c0 + dc * w.length)) return -1;
+      for (var k = 0; k < w.length; k++) {
+        var r = r0 + dr * k, c = c0 + dc * k, e = at(r, c);
+        if (e) { if (e.ch !== w[k] || e.dirs[d]) return -1; inter++; }
+        else if (at(r + dc, c + dr) || at(r - dc, c - dr)) return -1;     /* no touching side by side */
+      }
+      return inter;
+    };
+    var put = function (it, r0, c0, d) {
+      var dr = d ? 1 : 0, dc = d ? 0 : 1;
+      for (var k = 0; k < it.ans.length; k++) {
+        var key = (r0 + dr * k) + ',' + (c0 + dc * k);
+        if (!G[key]) G[key] = { ch: it.ans[k], dirs: [false, false] };
+        G[key].dirs[d] = true;
+      }
+      placed.push({ it: it, r: r0, c: c0, d: d });
+    };
+    var tryPlace = function (it) {
+      var cands = [];
+      Object.keys(G).forEach(function (key) {
+        var e = G[key], rc = key.split(',').map(Number);
+        for (var k = 0; k < it.ans.length; k++) if (it.ans[k] === e.ch) [0, 1].forEach(function (d) {
+          var r0 = d ? rc[0] - k : rc[0], c0 = d ? rc[1] : rc[1] - k, s = fits(it.ans, r0, c0, d);
+          if (s > 0) cands.push({ r: r0, c: c0, d: d, s: s + rnd() * .5 });
+        });
+      });
+      if (!cands.length) return false;
+      cands.sort(function (a, b) { return b.s - a.s; });
+      put(it, cands[0].r, cands[0].c, cands[0].d); return true;
+    };
+    put(order[0], 0, 0, 0);
+    order.slice(1).forEach(function (it) { if (!tryPlace(it)) left.push(it); });
+    left = left.filter(function (it) { return !tryPlace(it); });     /* a second chance once the grid has grown */
+    var minR = Infinity, maxR = -Infinity, minC = Infinity, maxC = -Infinity;
+    placed.forEach(function (p) { minR = Math.min(minR, p.r); minC = Math.min(minC, p.c); maxR = Math.max(maxR, p.r + (p.d ? p.it.ans.length - 1 : 0)); maxC = Math.max(maxC, p.c + (p.d ? 0 : p.it.ans.length - 1)); });
+    var H = maxR - minR + 1, W = maxC - minC + 1, sq = Math.max(H, W);
+    var score = placed.length * 1000 - sq * 10 - H * W / 50;
+    if (!best || score > best.score) best = { score: score, placed: placed, left: left, G: G, minR: minR, minC: minC, H: H, W: W };
+    if (!left.length && attempt > 12) break;
+  }
+  return best;
+}
+var crossword = Tool('x', function (teacher) {
+  var items = xItems();
+  if (items.length > 30) items = items.slice(0, 30);
+  if (items.length < 2) { xWarn.textContent = ''; return null; }
+  var b = xBuild(items, xSeed);
+  var miss = b.left.map(function (it) { return it.word; });
+  var noClue = items.filter(function (it) { return !it.clue; }).map(function (it) { return it.word; });
+  xWarn.textContent = (miss.length ? '放不進去的字：' + miss.join('、') + '。可以按「重新排列」再試一次。' : '') + (noClue.length ? '沒有提示的字：' + noClue.join('、') + '。' : '');
+  /* numbering, row by row */
+  var num = {}, n = 0, cell = function (r, c) { return b.G[(r + b.minR) + ',' + (c + b.minC)]; };
+  for (var r = 0; r < b.H; r++) for (var c = 0; c < b.W; c++) {
+    if (!cell(r, c)) continue;
+    var ac = !cell(r, c - 1) && cell(r, c + 1), dn = !cell(r - 1, c) && cell(r + 1, c);
+    if (ac || dn) num[r + ',' + c] = ++n;
+  }
+  var across = [], down = [];
+  b.placed.forEach(function (p) {
+    var k = num[(p.r - b.minR) + ',' + (p.c - b.minC)];
+    (p.d ? down : across).push({ n: k, it: p.it });
+  });
+  across.sort(function (a, z) { return a.n - z.n; }); down.sort(function (a, z) { return a.n - z.n; });
+  var size = Math.min(9, 176 / b.W, 150 / b.H).toFixed(2);
+  var rows = '';
+  for (r = 0; r < b.H; r++) {
+    rows += '<tr>';
+    for (c = 0; c < b.W; c++) {
+      var e = cell(r, c);
+      rows += e ? '<td class="on">' + (num[r + ',' + c] ? '<i>' + num[r + ',' + c] + '</i>' : '') + (teacher ? '<b>' + e.ch + '</b>' : '') + '</td>' : '<td></td>';
+    }
+    rows += '</tr>';
+  }
+  var grid = '<div class="xw"><table style="--cs:' + size + 'mm;width:' + (size * b.W).toFixed(2) + 'mm">' + rows + '</table></div>';
+  var list = function (lab, arr) {
+    return '<div><div class="lab">' + lab + '</div>' + arr.map(function (a) {
+      return '<div class="cl"><i>' + a.n + '.</i>' + esc(a.it.clue || '（無提示）') + '<span class="len">（' + a.it.ans.length + '）</span>' + (teacher ? '<b>' + esc(a.it.word) + '</b>' : '') + '</div>';
+    }).join('') + '</div>';
+  };
+  return { head: headHTML('xTitle', '填字遊戲'), blocks: [grid, '<div class="clues">' + list('橫向', across) + list('直向', down) + '</div>'] };
+}, '輸入至少兩個單字之後，填字遊戲會出現在這裡。', 'xTitle', '填字遊戲');
+var xT; xIn.addEventListener('input', function () { clearTimeout(xT); xT = setTimeout(crossword.render, 300); });
+$('xShuffle').onclick = function () { xSeed = Math.floor(Math.random() * 1e9) + 1; crossword.render(); };
+$('xSample').onclick = function () { xIn.value = X_SAMPLE; crossword.render(); };
+
+/* =================== 文章難度分析 =================== */
+var lIn = document.getElementById('lIn'), lOut = document.getElementById('lOut');
+function syllables(word) {             /* tuned against the CMU pronouncing dictionary (about 91% exact) */
+  var w = word.toLowerCase().replace(/[^a-z]/g, '');
+  if (!w) return 0;
+  if (w.length <= 3) return 1;
+  var base = w;
+  if (/[^aeiouy]ed$/.test(base) && !/[td]ed$/.test(base)) base = base.slice(0, -2);
+  else if (/[^aeiouy]es$/.test(base) && !/(?:[sxz]|ch|sh|[cg])es$/.test(base)) base = base.slice(0, -2);
+  else if (/[^aeiouy]e$/.test(base) && !/[^aeiouy]le$/.test(base)) base = base.slice(0, -1);
+  else if (/[^aeiouy]ely$/.test(base)) base = base.replace(/ely$/, 'ly');
+  base = base.replace(/^y/, '');
+  var s = (base.match(/[aeiouy]+/g) || []).length;
+  s += (base.match(/[aeiou]ia|[^tcsxg]ia|iu|io(?!n|u)|[^q]ua(?!y)|eo(?!u)|uo|ii|ie(?:nc|nt|t|r(?!c))|ea(?:t(?:e|ive|ion))|riet|ien(?!d)/g) || []).length;
+  s += (base.match(/[^tcsx]ious|eous|uous/g) || []).length;
+  s += (base.match(/[aeiou]y[aeiou]/g) || []).length;   /* playing, saying, buying */
+  return Math.max(1, s);
+}
+function splitSentences(text) {
+  var t = text.replace(/\s+/g, ' ').trim()
+    .replace(/\b(Mr|Mrs|Ms|Dr|St|Jr|Sr|vs|etc|e\.g|i\.e)\./gi, '$1\u0000');
+  var parts = t.split(/(?<=[.!?]["”’)]?)\s+(?=["“‘(]?[A-Z0-9])/).map(function (s) { return s.replace(/\u0000/g, '.').trim(); }).filter(function (s) { return WORDS(s).length; });
+  /* "Is that you?" Tom asked.  ->  one sentence: a quoted question/exclamation plus a short speech tag */
+  var SAY = /^(?:\w+\s+)?(?:said|says|asked|asks|replied|shouted|cried|answered|whispered|explained|added|told|yelled|called|thought|wondered)\b/i;
+  var out = [];
+  parts.forEach(function (s) {
+    var prev = out[out.length - 1];
+    if (prev && /[?!,]["”’]$/.test(prev) && WORDS(s).length <= 5 && SAY.test(s)) out[out.length - 1] = prev + ' ' + s;
+    else out.push(s);
+  });
+  return out;
+}
+function WORDS(s) { return s.match(WORD) || []; }
+var BANDS = [
+  { max: 4, name: '國小～國中初階' },
+  { max: 6, name: '國中程度' },
+  { max: 8, name: '高一程度' },
+  { max: 10, name: '學測程度' },
+  { max: 12, name: '學測進階' },
+  { max: 99, name: '大學以上' }
+];
+function analyze() {
+  var text = lIn.value.trim();
+  if (!text) { lOut.innerHTML = '<p class="empty2">請先貼上文章。</p>'; return; }
+  var sents = splitSentences(text), words = WORDS(text);
+  if (words.length < 40 || sents.length < 3) { lOut.innerHTML = '<p class="empty2">文章太短了，至少需要 3 句、40 個字，分析結果才有參考價值。</p>'; return; }
+  var syl = 0, poly = 0, longW = 0;
+  words.forEach(function (w) { var s = syllables(w); syl += s; if (s >= 3) poly++; if (w.length >= 7) longW++; });
+  var wps = words.length / sents.length, spw = syl / words.length;
+  var fre = 206.835 - 1.015 * wps - 84.6 * spw;
+  var fk = .39 * wps + 11.8 * spw - 15.59;
+  var uniq = new Set(words.map(function (w) { return w.toLowerCase(); })).size;
+  var bi = BANDS.findIndex(function (b) { return fk < b.max; });
+  var band = BANDS[bi];
+
+  var html = '<h3>二　分析結果</h3><div class="stats">' +
+    stat(words.length, '總字數') + stat(sents.length, '句數') + stat(wps.toFixed(1), '平均每句字數') + stat(uniq, '不重複字數') +
+    stat((poly / words.length * 100).toFixed(1) + '%', '三音節以上的字') + stat((longW / words.length * 100).toFixed(1) + '%', '七個字母以上的字') +
+    stat(fre.toFixed(0), '易讀度（越高越容易）') + stat(fk.toFixed(1), '美國年級指數') + '</div>';
+
+  html += '<div class="verdict"><div class="big">' + band.name + '</div>' +
+    '<div class="why">平均每句 ' + wps.toFixed(1) + ' 字，三音節以上的字占 ' + (poly / words.length * 100).toFixed(0) + '%。' + describe(fk, wps) + '</div>' +
+    '<div class="fine">依可讀性公式粗估，只看句子長度和字的長度，不看單字本身難不難、主題熟不熟，請搭配老師判斷。</div></div>' +
+    '<div class="scale">' + BANDS.map(function (b, i) { return '<div class="' + (i === bi ? 'on' : '') + '">' + b.name + '</div>'; }).join('') + '</div>';
+
+  var maxLen = Math.max.apply(null, sents.map(function (s) { return WORDS(s).length; }));
+  html += '<h3>三　句子長度</h3><p class="legend">深紅色是每句超過 25 字的長句，學生最容易卡住，可以優先拆解。</p><ol class="sents">' +
+    sents.map(function (s, i) {
+      var n = WORDS(s).length;
+      return '<li class="' + (n > 25 ? 'long' : '') + '"><span class="no">' + (i + 1) + '</span><div><div class="tx">' + esc(s) + '</div><div class="bar" style="width:' + (n / maxLen * 100).toFixed(1) + '%;animation-delay:' + (i * 40) + 'ms"></div></div><span class="ct">' + n + ' 字</span></li>';
+    }).join('') + '</ol>';
+
+  var marked = esc(text).replace(/[A-Za-z]+(?:['’\-][A-Za-z]+)*/g, function (w) { return syllables(w) >= 3 ? '<u>' + w + '</u>' : w; }).replace(/\n/g, '<br>');
+  html += '<h3>四　較長的字</h3><p class="legend">標出三音節以上的字。這些字不一定是難字，但通常是學生需要多留意的地方。</p><div class="marked">' + marked + '</div>';
+  lOut.innerHTML = html;
+}
+function stat(n, l) { return '<div class="stat"><div class="n">' + n + '</div><div class="l">' + l + '</div></div>'; }
+function describe(fk, wps) {
+  var s = wps > 20 ? '句子偏長，閱讀時需要較好的句構分析能力。' : wps < 12 ? '句子偏短，結構單純。' : '句子長度適中。';
+  return s;
+}
+document.getElementById('lGo').onclick = analyze;
+document.getElementById('lSample').onclick = function () { lIn.value = SAMPLE; analyze(); };
+route();
+</script>
+</body>
+</html>
